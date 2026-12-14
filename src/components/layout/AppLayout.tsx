@@ -1,68 +1,210 @@
+import { useState } from 'react';
 import {
-  Briefcase,
-  Compass,
-  FileText,
-  HelpCircle,
   Home,
-  SearchCheck,
-  Settings,
   UserCheck,
-} from 'lucide-react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+  FileText,
+  Briefcase,
+  Settings,
+  HelpCircle,
+  LogOut,
+  Menu,
+  X,
+  ChevronDown,
+} from 'lucide-react';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Avatar } from '../ui/Avatar';
+import { Dropdown, DropdownItem } from '../ui/Dropdown';
 
-const NAV_ITEMS = [
+interface NavItem {
+  to: string;
+  label: string;
+  icon: typeof Home;
+  end?: boolean;
+}
+
+interface ToolConfig {
+  to: string;
+  label: string;
+  icon: typeof Home;
+}
+
+const WORKSPACE_ITEMS: NavItem[] = [
   { to: '/app', label: 'Home', icon: Home, end: true },
   { to: '/app/career', label: 'My Career', icon: UserCheck },
   { to: '/app/resumes', label: 'Resumes', icon: FileText },
-  { to: '/app/analysis', label: 'Job Analysis', icon: SearchCheck },
   { to: '/app/applications', label: 'Applications', icon: Briefcase },
+];
+
+const TOOLS: ToolConfig[] = [
+  { to: '/app/job-analysis', label: 'Job Analysis', icon: Briefcase },
+];
+
+const SECONDARY_ITEMS: NavItem[] = [
   { to: '/app/settings', label: 'Settings', icon: Settings },
   { to: '/app/help', label: 'Help & Feedback', icon: HelpCircle },
-]
+];
 
-/**
- * Shared application shell for authenticated Personal Job Assistant routes.
- */
 export function AppLayout() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const handleLogout = () => {
+    // Logout logic here
+    console.log('Logout');
+  };
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 md:flex">
-      <aside className="border-b border-slate-200 bg-white md:w-64 md:shrink-0 md:border-r md:border-b-0">
-        <div className="flex items-center gap-2.5 border-b border-slate-200 px-5 py-4">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
-            <Compass className="h-4 w-4" />
+    <div className="min-h-screen bg-[var(--color-canvas)]">
+      {/* Mobile header */}
+      <div className="lg:hidden flex items-center justify-between p-4 bg-[var(--color-surface)] border-b border-[var(--color-border)]">
+        <Link to="/app" className="font-heading text-lg font-semibold text-[var(--color-ink)]">
+          Personal Job Assistant
+        </Link>
+        <button
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="text-[var(--color-ink)]"
+          aria-label="Toggle menu"
+        >
+          {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </div>
+
+      {/* Mobile drawer overlay */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      <div className="flex">
+        {/* Sidebar */}
+        <aside
+          className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-[var(--color-surface)] border-r border-[var(--color-border)] transform transition-transform lg:translate-x-0 ${
+            mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        >
+          {/* Logo */}
+          <div className="hidden lg:flex items-center gap-3 p-6 border-b border-[var(--color-border)]">
+            <div className="w-8 h-8 bg-[var(--color-primary)] flex items-center justify-center text-white font-bold text-sm">
+              P
+            </div>
+            <Link to="/app" className="font-heading text-base font-semibold text-[var(--color-ink)]">
+              Personal Job Assistant
+            </Link>
           </div>
-          <Link to="/" className="font-heading text-sm font-bold tracking-tight text-slate-900">
-            Personal Job Assistant
-          </Link>
-        </div>
 
-        <nav className="flex flex-wrap gap-1 p-3 md:flex-col">
-          {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                [
-                  'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                  isActive
-                    ? 'bg-indigo-50 text-indigo-700'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
-                ].join(' ')
-              }
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span>{label}</span>
-            </NavLink>
-          ))}
-        </nav>
-      </aside>
+          {/* Navigation */}
+          <nav className="flex flex-col h-[calc(100%-5rem)] overflow-y-auto">
+            <div className="flex-1 p-4 space-y-6">
+              {/* Workspace */}
+              <div>
+                <h3 className="px-3 mb-2 text-xs font-semibold text-[var(--color-ink-muted)] uppercase tracking-wider">
+                  Workspace
+                </h3>
+                <div className="space-y-1">
+                  {WORKSPACE_ITEMS.map(({ to, label, icon: Icon, end }) => (
+                    <NavLink
+                      key={to}
+                      to={to}
+                      end={end}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={({ isActive }) =>
+                        `flex items-center gap-3 px-3 py-2 text-sm font-medium transition-colors ${
+                          isActive
+                            ? 'bg-[var(--color-primary)] text-white'
+                            : 'text-[var(--color-ink-secondary)] hover:bg-[var(--color-subtle)] hover:text-[var(--color-ink)]'
+                        }`
+                      }
+                    >
+                      <Icon size={18} />
+                      <span>{label}</span>
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
 
-      <main className="flex-1 p-6 md:p-8">
-        <div className="mx-auto max-w-5xl">
-          <Outlet />
-        </div>
-      </main>
+              {/* Tools */}
+              <div>
+                <h3 className="px-3 mb-2 text-xs font-semibold text-[var(--color-ink-muted)] uppercase tracking-wider">
+                  Tools
+                </h3>
+                <div className="space-y-1">
+                  {TOOLS.map(({ to, label, icon: Icon }) => (
+                    <NavLink
+                      key={to}
+                      to={to}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={({ isActive }) =>
+                        `flex items-center gap-3 px-3 py-2 text-sm font-medium transition-colors ${
+                          isActive
+                            ? 'bg-[var(--color-primary)] text-white'
+                            : 'text-[var(--color-ink-secondary)] hover:bg-[var(--color-subtle)] hover:text-[var(--color-ink)]'
+                        }`
+                      }
+                    >
+                      <Icon size={18} />
+                      <span>{label}</span>
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
+
+              {/* Secondary */}
+              <div>
+                <div className="space-y-1">
+                  {SECONDARY_ITEMS.map(({ to, label, icon: Icon }) => (
+                    <NavLink
+                      key={to}
+                      to={to}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={({ isActive }) =>
+                        `flex items-center gap-3 px-3 py-2 text-sm font-medium transition-colors ${
+                          isActive
+                            ? 'bg-[var(--color-primary)] text-white'
+                            : 'text-[var(--color-ink-secondary)] hover:bg-[var(--color-subtle)] hover:text-[var(--color-ink)]'
+                        }`
+                      }
+                    >
+                      <Icon size={18} />
+                      <span>{label}</span>
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Account section */}
+            <div className="p-4 border-t border-[var(--color-border)]">
+              <Dropdown
+                trigger={
+                  <button className="flex items-center gap-3 w-full px-3 py-2 text-sm hover:bg-[var(--color-subtle)] transition-colors">
+                    <Avatar size="sm" fallback="RJ" />
+                    <div className="flex-1 text-left">
+                      <div className="font-medium text-[var(--color-ink)]">Rahul Jain</div>
+                      <div className="text-xs text-[var(--color-ink-muted)]">rahul@example.com</div>
+                    </div>
+                    <ChevronDown size={16} className="text-[var(--color-ink-muted)]" />
+                  </button>
+                }
+              >
+                <DropdownItem onClick={handleLogout}>
+                  <div className="flex items-center gap-2">
+                    <LogOut size={16} />
+                    <span>Logout</span>
+                  </div>
+                </DropdownItem>
+              </Dropdown>
+            </div>
+          </nav>
+        </aside>
+
+        {/* Main content */}
+        <main className="flex-1 min-h-screen p-6 lg:p-8">
+          <div className="max-w-7xl mx-auto">
+            <Outlet />
+          </div>
+        </main>
+      </div>
     </div>
-  )
+  );
 }
