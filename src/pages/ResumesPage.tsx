@@ -1,20 +1,36 @@
-import { Link } from 'react-router-dom'
-import { PagePlaceholder } from '../components/ui/PagePlaceholder'
+import { useState } from 'react'
+import { Tabs } from '../components/ui/Tabs'
+import { MyResumesTab } from '../components/resumes/MyResumesTab'
+import { UploadedTab } from '../components/resumes/UploadedTab'
+import { TemplatesTab } from '../components/resumes/TemplatesTab'
 
 export function ResumesPage() {
+  const [activeTab, setActiveTab] = useState('my-resumes')
+
+  const tabs = [
+    { id: 'my-resumes', label: 'My Resumes' },
+    { id: 'uploaded', label: 'Uploaded' },
+    { id: 'templates', label: 'Templates' },
+  ]
+
   return (
-    <PagePlaceholder
-      title="Resumes"
-      description="Manage tailored resume variants and master versions."
-      route="/app/resumes"
-      badge="App"
-    >
-      <Link
-        to="/app/resumes/sample-resume"
-        className="inline-block rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-      >
-        Open Sample Resume Editor
-      </Link>
-    </PagePlaceholder>
+    <div className="min-h-screen bg-canvas">
+      <header className="bg-surface border-b border-line px-6 py-6">
+        <div className="max-w-[1280px] mx-auto">
+          <h1 className="text-2xl font-semibold text-ink tracking-tight">Resumes</h1>
+          <p className="text-sm text-muted mt-1">Create, edit, and manage your resume versions and templates</p>
+        </div>
+      </header>
+
+      <div className="max-w-[1280px] mx-auto px-6 py-6">
+        <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
+
+        <div className="mt-6">
+          {activeTab === 'my-resumes' && <MyResumesTab />}
+          {activeTab === 'uploaded' && <UploadedTab />}
+          {activeTab === 'templates' && <TemplatesTab />}
+        </div>
+      </div>
+    </div>
   )
 }
