@@ -1,4 +1,4 @@
-import { HTMLAttributes } from 'react';
+import { type HTMLAttributes } from 'react';
 
 interface AvatarProps extends HTMLAttributes<HTMLDivElement> {
   src?: string;
