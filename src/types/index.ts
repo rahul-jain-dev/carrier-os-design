@@ -34,11 +34,11 @@ export type ExperienceType =
 
 export interface Experience {
   id: string
-  type: ExperienceType
+  type?: ExperienceType
   role: string
   company: string
   location: string
-  workMode: WorkMode
+  workMode?: WorkMode
   startDate: string
   endDate: string | null
   isCurrent: boolean
@@ -57,7 +57,7 @@ export interface Project {
   role: string
   startDate: string
   endDate: string
-  status: ProjectStatus
+  status?: ProjectStatus
   summary: string
   highlights: string[]
   techStack: string[]
@@ -83,7 +83,7 @@ export interface Achievement {
   title: string
   issuer: string
   date: string
-  category: 'academic' | 'engineering' | 'competition' | 'community'
+  category?: 'academic' | 'engineering' | 'competition' | 'community'
   description: string
   url?: string
 }
@@ -95,7 +95,7 @@ export interface Hackathon {
   date: string
   placement: string
   projectName: string
-  teamSize: number
+  teamSize?: number
   summary: string
   techStack: string[]
   projectId?: string
@@ -113,6 +113,22 @@ export interface LeadershipRole {
   highlights: string[]
 }
 
+export interface Publication {
+  id: string
+  title: string
+  publisher: string
+  authors: string[]
+  date: string
+  description: string
+  url?: string
+}
+
+export interface CustomCareerSection {
+  id: string
+  title: string
+  content: string
+}
+
 export type LanguageLevel =
   | 'Native'
   | 'Fluent'
@@ -123,7 +139,7 @@ export type LanguageLevel =
 export interface LanguageProficiency {
   id: string
   language: string
-  proficiency: LanguageLevel
+  proficiency?: LanguageLevel
 }
 
 export interface CareerPreferences {
@@ -135,6 +151,7 @@ export interface CareerPreferences {
   targetBaseSalaryUsd: number
   companySizes: string[]
   industries: string[]
+  employmentTypes: ExperienceType[]
   workAuthorization: string
   availability: string
   relocationOpen: boolean
@@ -163,6 +180,9 @@ export interface Profile {
   achievements: Achievement[]
   hackathons: Hackathon[]
   leadership: LeadershipRole[]
+  volunteering: LeadershipRole[]
+  publications: Publication[]
+  customSections: CustomCareerSection[]
   languages: LanguageProficiency[]
   preferences: CareerPreferences
   updatedAt: string
@@ -184,13 +204,13 @@ export type SkillProficiency = 'beginner' | 'intermediate' | 'advanced' | 'exper
 export interface Skill {
   id: string
   name: string
-  category: SkillCategory
+  category?: SkillCategory
   status: SkillStatus
-  proficiency: SkillProficiency
+  proficiency?: SkillProficiency
   yearsUsed?: number
   lastUsed?: string
   evidenceIds: string[]
-  targetRoleRelevance: 'core' | 'supporting' | 'nice-to-have'
+  targetRoleRelevance?: 'core' | 'supporting' | 'nice-to-have'
   notes?: string
 }
 

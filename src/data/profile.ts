@@ -299,6 +299,9 @@ export const profileData: Profile = {
       ],
     },
   ],
+  volunteering: [],
+  publications: [],
+  customSections: [],
   languages: [
     {
       id: 'lang-en',
@@ -324,6 +327,7 @@ export const profileData: Profile = {
     targetBaseSalaryUsd: 155000,
     companySizes: ['Seed / Series A–C (20–500)', 'Mid-Size Growth (500–5,000)'],
     industries: ['Developer Tools', 'Cloud Infrastructure', 'Fintech', 'Logistics & Supply Chain'],
+    employmentTypes: [],
     workAuthorization: 'US Citizen — no sponsorship required',
     availability: 'Available within 2 weeks of offer acceptance',
     relocationOpen: true,

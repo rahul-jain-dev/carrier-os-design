@@ -1,58 +1,56 @@
-import type { Project } from '../../types'
+import { useCareerList } from './useCareerList'
 import { Card } from '../ui/Card'
 import { SectionHeader } from '../ui/SectionHeader'
 import { Button } from '../ui/Button'
 import { Badge } from '../ui/Badge'
 import { EmptyState } from '../states/EmptyState'
 
-interface ProjectsSectionProps {
-  data: Project[]
-}
-
-export function ProjectsSection({ data }: ProjectsSectionProps) {
+export function ProjectsSection() {
+  const { data, add, edit, setDeleting, dialogs } = useCareerList('projects')
   if (data.length === 0) {
     return (
       <Card id="projects">
-        <SectionHeader title="Projects" />
+        <SectionHeader className="flex-wrap gap-2" title="Projects" />
         <EmptyState
           title="No projects added"
-          message="Add your personal projects, open source contributions, and side work"
-          action={{ label: 'Add Project', onClick: () => {} }}
+          description="Add your personal projects, open source contributions, and side work"
+          action={<Button variant="ghost" size="sm" onClick={add}>Add Project</Button>}
         />
+        {dialogs}
       </Card>
     )
   }
 
   return (
     <Card id="projects">
-      <SectionHeader
+      <SectionHeader className="flex-wrap gap-2"
         title="Projects"
-        actions={<Button variant="ghost" size="sm">Add Project</Button>}
+        action={<Button variant="ghost" size="sm" onClick={add}>Add Project</Button>}
       />
       <div className="mt-4 space-y-6">
         {data.map((project) => (
           <div key={project.id} className="border-l-2 border-primary pl-4">
-            <div className="flex items-start justify-between">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="text-base font-semibold text-ink">{project.name}</h3>
-                  {project.featured && <Badge variant="accent" size="sm">Featured</Badge>}
+                  {project.featured && <Badge variant="primary">Featured</Badge>}
                 </div>
-                <p className="text-sm text-secondary mt-1">{project.tagline}</p>
-                <p className="text-xs text-muted mt-1 font-mono">
+                <p className="text-sm text-ink-secondary mt-1">{project.tagline}</p>
+                <p className="text-xs text-ink-muted mt-1 font-mono">
                   {project.role} · {project.startDate} – {project.endDate}
                 </p>
               </div>
               <div className="flex gap-2">
-                <Button variant="ghost" size="sm">Edit</Button>
-                <Button variant="ghost" size="sm">Delete</Button>
+                <Button variant="ghost" size="sm" onClick={() => edit(project)}>Edit</Button>
+                <Button variant="ghost" size="sm" onClick={() => setDeleting(project)}>Delete</Button>
               </div>
             </div>
-            <p className="text-sm text-secondary mt-3 leading-relaxed">{project.summary}</p>
+            <p className="text-sm text-ink-secondary mt-3 leading-relaxed">{project.summary}</p>
             {project.highlights && project.highlights.length > 0 && (
               <ul className="mt-3 space-y-2">
                 {project.highlights.map((highlight, idx) => (
-                  <li key={idx} className="text-sm text-secondary leading-relaxed pl-4 relative before:content-['•'] before:absolute before:left-0 before:text-muted">
+                  <li key={idx} className="text-sm text-ink-secondary leading-relaxed pl-4 relative before:content-['•'] before:absolute before:left-0 before:text-ink-muted">
                     {highlight}
                   </li>
                 ))}
@@ -61,7 +59,7 @@ export function ProjectsSection({ data }: ProjectsSectionProps) {
             {project.techStack && project.techStack.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-2">
                 {project.techStack.map((tech) => (
-                  <Badge key={tech} variant="neutral" size="sm">{tech}</Badge>
+                  <Badge key={tech} variant="default">{tech}</Badge>
                 ))}
               </div>
             )}
@@ -82,6 +80,7 @@ export function ProjectsSection({ data }: ProjectsSectionProps) {
           </div>
         ))}
       </div>
+      {dialogs}
     </Card>
   )
 }

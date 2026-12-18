@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Tabs } from '../components/ui/Tabs'
+import { Tabs, TabsList, TabsTrigger } from '../components/ui/Tabs'
 import { MyResumesTab } from '../components/resumes/MyResumesTab'
 import { UploadedTab } from '../components/resumes/UploadedTab'
 import { TemplatesTab } from '../components/resumes/TemplatesTab'
@@ -23,7 +23,13 @@ export function ResumesPage() {
       </header>
 
       <div className="max-w-[1280px] mx-auto px-6 py-6">
-        <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
+        <Tabs defaultValue="my-resumes" value={activeTab} onValueChange={setActiveTab}>
+          <TabsList>
+            {tabs.map(({ id, label }) => (
+              <TabsTrigger key={id} value={id}>{label}</TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
 
         <div className="mt-6">
           {activeTab === 'my-resumes' && <MyResumesTab />}
