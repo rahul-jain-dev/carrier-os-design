@@ -234,6 +234,7 @@ export interface ResumeVersion {
   label: string
   createdAt: string
   summary: string
+  content: string
   targetRole: string
   templateId: string
   includedExperienceIds: string[]
@@ -266,6 +267,8 @@ export interface UploadedResume {
     | 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
     | 'text/plain'
   uploadedAt: string
+  original: Blob
+  originalText?: string
   parsedTitle?: string
   parsedSkills: string[]
   extractedTextPreview?: string

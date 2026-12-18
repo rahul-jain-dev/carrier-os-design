@@ -1,93 +1,66 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
+import { profileData } from '../../data/profile'
+import { profileSelection, resumeFromProfile } from '../../data/resumeContent'
+import { skillsData } from '../../data/skills'
 import { templatesData } from '../../data/templates'
+import type { ResumeTemplate } from '../../types'
+import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
-import { Badge } from '../ui/Badge'
+import { Modal } from '../ui/Modal'
+import { ResumeDocument } from './ResumeDocument'
 
-export function TemplatesTab() {
-  const [templates] = useState(templatesData)
+const sampleSelection = profileSelection(profileData, skillsData)
+const sampleContent = resumeFromProfile(profileData, skillsData, {
+  ...sampleSelection,
+  includedExperienceIds: sampleSelection.includedExperienceIds.slice(0, 1),
+  includedProjectIds: sampleSelection.includedProjectIds.slice(0, 2),
+  includedSkillIds: sampleSelection.includedSkillIds.slice(0, 6),
+}, true)
+
+export function TemplatesTab({ onUse }: { onUse: (templateId: string) => void }) {
+  const [preview, setPreview] = useState<ResumeTemplate>()
+
+  function useTemplate(template: ResumeTemplate) {
+    setPreview(undefined)
+    onUse(template.id)
+  }
 
   return (
-    <div>
-      <div className="mb-6">
-        <p className="text-sm text-muted">
-          Resume content and templates are independent. Retired templates continue to work for existing resumes.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {templates.map((template) => (
-          <Card key={template.id}>
-            <div className="mb-4 h-32 rounded border border-line bg-subtle flex items-center justify-center relative overflow-hidden">
-              <div
-                className="absolute inset-0 opacity-10"
-                style={{ backgroundColor: template.accentColor }}
-              />
-              <div className="relative text-center px-4">
-                <div
-                  className="text-xs font-mono mb-2"
-                  style={{ color: template.accentColor }}
-                >
-                  {template.name}
-                </div>
-                <div className="space-y-1">
-                  <div className="h-2 bg-ink opacity-20 rounded" style={{ width: '80%', margin: '0 auto' }} />
-                  <div className="h-1 bg-ink opacity-10 rounded" style={{ width: '90%', margin: '0 auto' }} />
-                  <div className="h-1 bg-ink opacity-10 rounded" style={{ width: '85%', margin: '0 auto' }} />
-                </div>
+    <>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {templatesData.map((template) => (
+          <Card key={template.id} className="flex flex-col gap-3">
+            <ResumeDocument title={template.name} content={sampleContent} template={template} thumbnail />
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-semibold">{template.name}</h2>
+                {template.status === 'retired' && <Badge>Retired</Badge>}
               </div>
+              <p className="mt-1 font-mono text-xs text-ink-muted">v{template.version} · {template.supportsColumns} {template.supportsColumns === 1 ? 'column' : 'columns'}</p>
             </div>
-
-            <div className="flex items-start gap-2 mb-2">
-              <h3 className="text-base font-semibold text-ink flex-1">{template.name}</h3>
-              {template.status === 'retired' && (
-                <Badge variant="default">Retired</Badge>
+            <p className="text-sm text-ink-secondary">{template.description}</p>
+            {template.status === 'retired' && <p className="text-sm text-ink-secondary">Existing resumes using this template keep working</p>}
+            <div className="mt-auto flex flex-wrap gap-2">
+              <Button size="sm" variant="ghost" onClick={() => setPreview(template)} aria-label={`Preview ${template.name}`}>Preview</Button>
+              {template.status === 'active' && (
+                <Button size="sm" onClick={() => useTemplate(template)}>Use this template</Button>
               )}
-            </div>
-
-            <p className="text-xs text-muted mb-2 font-mono">
-              v{template.version} · {template.category} · {template.supportsColumns}-col
-            </p>
-
-            <p className="text-xs text-secondary leading-relaxed mb-3">
-              {template.description}
-            </p>
-
-            {template.status === 'retired' && (
-              <p className="text-xs text-muted italic mb-3 p-2 bg-subtle rounded border border-line">
-                This template is retired for new resumes but continues to work for existing ones.
-              </p>
-            )}
-
-            {template.recommendedFor && template.recommendedFor.length > 0 && (
-              <div className="mb-3">
-                <p className="text-xs text-muted mb-1">Recommended for:</p>
-                <div className="flex flex-wrap gap-1">
-                  {template.recommendedFor.map((role) => (
-                    <span
-                      key={role}
-                      className="text-xs px-2 py-0.5 bg-subtle rounded border border-line text-secondary"
-                    >
-                      {role}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="flex gap-2">
-              <Button
-                variant={template.status === 'active' ? 'primary' : 'secondary'}
-                size="sm"
-                disabled={template.status === 'retired'}
-              >
-                Use Template
-              </Button>
-              <Button variant="ghost" size="sm">Preview</Button>
             </div>
           </Card>
         ))}
       </div>
-    </div>
+      {preview && (
+        <Modal open title={preview.name} onClose={() => setPreview(undefined)}>
+          <div className="space-y-4">
+            <p className="font-mono text-xs text-ink-muted">Template v{preview.version}</p>
+            <ResumeDocument title={preview.name} content={sampleContent} template={preview} />
+            {preview.status === 'active' ? (
+              <Button onClick={() => useTemplate(preview)}>Use this template</Button>
+            ) : <p className="text-sm text-ink-secondary">Existing resumes using this template keep working</p>}
+          </div>
+        </Modal>
+      )}
+    </>
   )
 }

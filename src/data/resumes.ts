@@ -1,6 +1,11 @@
-import type { Resume, UploadedResume } from '../types'
+import type { Resume, ResumeVersion, UploadedResume } from '../types'
+import { profileData } from './profile'
+import { resumeFromProfile } from './resumeContent'
+import { skillsData } from './skills'
 
-export const resumesData: Resume[] = [
+type SeedResume = Omit<Resume, 'versions'> & { versions: Omit<ResumeVersion, 'content'>[] }
+
+const resumeSeeds: SeedResume[] = [
   {
     id: 'resume-master-swe',
     title: 'Master Software Engineer Resume',
@@ -163,49 +168,60 @@ export const resumesData: Resume[] = [
   },
 ]
 
+export const resumesData: Resume[] = resumeSeeds.map((resume) => ({
+  ...resume,
+  versions: resume.versions.map((version) => ({
+    ...version,
+    content: resumeFromProfile(profileData, skillsData, version),
+  })),
+}))
+
+function sampleUpload(
+  metadata: Pick<UploadedResume, 'id' | 'fileName' | 'uploadedAt' | 'parsedTitle' | 'linkedResumeId'>,
+  experienceSummary: string,
+  parsedSkills: string[],
+): UploadedResume {
+  const role = profileData.experiences[0]
+  const originalText = [
+    metadata.parsedTitle,
+    profileData.personalInfo.location,
+    '',
+    '## Experience',
+    role.role + ' | ' + role.company,
+    'Summary: ' + experienceSummary,
+    '',
+    '## Skills',
+    parsedSkills.join(', '),
+  ].join('\n')
+  const original = new Blob([originalText], { type: 'text/plain' })
+
+  return {
+    ...metadata,
+    fileSizeBytes: original.size,
+    mimeType: 'text/plain',
+    original,
+    originalText,
+    parsedSkills,
+    extractedTextPreview: experienceSummary,
+    parseStatus: 'parsed',
+  }
+}
+
 export const uploadedResumesData: UploadedResume[] = [
-  {
+  sampleUpload({
     id: 'upload-pdf-1',
-    fileName: 'Maya_Lin_SWE_2026_v2.pdf',
-    fileSizeBytes: 184320,
-    mimeType: 'application/pdf',
+    fileName: 'Maya_Lin_SWE_2026_v2.txt',
     uploadedAt: '2026-12-08T16:25:00Z',
-    parsedTitle: 'Maya Lin — Software Engineer',
-    parsedSkills: [
-      'TypeScript',
-      'React',
-      'Node.js',
-      'PostgreSQL',
-      'Go',
-      'Redis',
-      'Docker',
-      'AWS',
-      'Playwright',
-    ],
-    extractedTextPreview:
-      'Maya Lin | Seattle, WA | Software Engineer I at Northstar Freight Tech. Cut p95 API latency by 58% and built Redis Streams webhook ingestion for 95K daily events...',
-    parseStatus: 'parsed',
+    parsedTitle: 'Maya Lin ? Software Engineer',
     linkedResumeId: 'resume-master-swe',
-  },
-  {
+  }, 'Cut p95 API latency by 58% and built Redis Streams webhook ingestion for 95K daily events.',
+  ['TypeScript', 'React', 'Node.js', 'PostgreSQL', 'Go', 'Redis', 'Docker', 'AWS', 'Playwright']),
+  sampleUpload({
     id: 'upload-pdf-2',
-    fileName: 'Maya_Lin_Frontend_2026.pdf',
-    fileSizeBytes: 162840,
-    mimeType: 'application/pdf',
+    fileName: 'Maya_Lin_Frontend_2026.txt',
     uploadedAt: '2026-12-05T11:50:00Z',
-    parsedTitle: 'Maya Lin — Frontend Software Engineer',
-    parsedSkills: [
-      'TypeScript',
-      'React',
-      'Tailwind CSS',
-      'WCAG 2.1',
-      'Playwright',
-      'Vitest',
-      'Next.js',
-    ],
-    extractedTextPreview:
-      'Maya Lin | Frontend Software Engineer | Reduced shipment timeline interaction latency from 420ms to 65ms with virtualized React rows and eliminated 14 WCAG 2.1 AA regressions...',
-    parseStatus: 'parsed',
+    parsedTitle: 'Maya Lin ? Frontend Software Engineer',
     linkedResumeId: 'resume-frontend-focused',
-  },
+  }, 'Reduced shipment timeline interaction latency from 420ms to 65ms with virtualized React rows and eliminated 14 WCAG 2.1 AA regressions.',
+  ['TypeScript', 'React', 'Tailwind CSS', 'WCAG 2.1', 'Playwright', 'Vitest', 'Next.js']),
 ]
