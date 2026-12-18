@@ -1,83 +1,63 @@
-﻿import { useId, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ResumeDocument } from '../components/resumes/ResumeDocument'
-import { activeTemplates, appendVersion, getActiveVersion, getTemplate } from '../components/resumes/resumeModel'
-import { ConfirmDialog } from '../components/states/ConfirmDialog'
+﻿import { useMemo, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { activeTemplates, getActiveVersion, getTemplate } from '../components/resumes/resumeModel'
+import { ResumeRenderer, type ResumeStyle } from '../components/resumes/render/ResumeRenderer'
+import { sectionsFromText } from '../components/resumes/render/sections'
 import { EmptyState } from '../components/states/EmptyState'
-import { useToast } from '../components/states/Toast'
 import { Button } from '../components/ui/Button'
-import { Card } from '../components/ui/Card'
 import { Select } from '../components/ui/Select'
-import { Textarea } from '../components/ui/Textarea'
-import { useUnsavedChanges } from '../hooks/useUnsavedChanges'
 import { useAppData } from '../store/AppDataContext'
-import type { Resume, ResumeVersion } from '../types'
+import type { ResumeVersion } from '../types'
 
-function ResumeEditor({ resume, version }: { resume: Resume; version: ResumeVersion }) {
-  const fields = useId()
-  const navigate = useNavigate()
-  const { updateResumes } = useAppData()
-  const { showToast } = useToast()
-  const [content, setContent] = useState(version.content)
+const defaults: ResumeStyle = {
+  fontFamily: 'var(--font-sans)',
+  fontSize: 10.5,
+  accentColor: 'navy',
+  margins: 16,
+  spacing: 9,
+  pageSize: 'A4',
+  pageMode: 'multi',
+}
+
+function ResumePreview({ title, version }: { title: string; version: ResumeVersion }) {
   const [templateId, setTemplateId] = useState(version.templateId)
-  const dirty = content !== version.content || templateId !== version.templateId
-  const { showPrompt, setShowPrompt } = useUnsavedChanges(dirty)
-  const initialTemplate = getTemplate(version.templateId)
-  const template = getTemplate(templateId)
-
-  function save() {
-    if (!dirty) return
-    const change = { id: crypto.randomUUID(), createdAt: new Date().toISOString(), content, templateId }
-    updateResumes((current) => current.map((item) => item.id === resume.id
-      ? appendVersion(item, version, change, 'Edited resume') : item))
-    showToast('success', 'Saved as a new active version.')
-  }
-
-  function back() {
-    if (dirty) setShowPrompt(true)
-    else navigate('/app/resumes')
-  }
+  const [style, setStyle] = useState(defaults)
+  const original = getTemplate(version.templateId)
+  const content = useMemo(() => sectionsFromText(version.content), [version.content])
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-5 px-4 py-6 sm:px-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="break-words text-2xl font-semibold tracking-tight">{resume.title}</h1>
-          <p className="mt-1 font-mono text-xs text-ink-muted">{version.label}</p>
-        </div>
-        <Button variant="ghost" onClick={back}>Back to resumes</Button>
+    <div className="mx-auto min-w-0 max-w-5xl space-y-6">
+      <header className="space-y-2">
+        <Link to="/app/resumes" className="text-sm text-primary hover:underline">Back to resumes</Link>
+        <h1 className="break-words text-2xl font-semibold">{title}</h1>
+        <p className="font-mono text-xs text-ink-muted">{version.label}</p>
+      </header>
+      <div className="flex flex-wrap items-end gap-3 border-y border-border py-4 text-sm">
+        <label className="min-w-0 grow space-y-1">
+          <span>Template</span>
+          <Select value={templateId} onChange={(event) => setTemplateId(event.target.value)}>
+            {original?.status === 'retired' && <option value={original.id}>{original.name} (Retired)</option>}
+            {!original && <option value={version.templateId}>Engineering Classic (fallback)</option>}
+            {activeTemplates.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}
+          </Select>
+        </label>
+        <label className="space-y-1">
+          <span>Page size</span>
+          <Select value={style.pageSize} onChange={(event) => setStyle({ ...style, pageSize: event.target.value === 'A4' ? 'A4' : 'Letter' })}>
+            <option>A4</option>
+            <option>Letter</option>
+          </Select>
+        </label>
+        <label className="space-y-1">
+          <span>Page mode</span>
+          <Select value={style.pageMode} onChange={(event) => setStyle({ ...style, pageMode: event.target.value === 'single' ? 'single' : 'multi' })}>
+            <option value="multi">Multiple pages</option>
+            <option value="single">Single page</option>
+          </Select>
+        </label>
+        <Button onClick={() => window.print()}>Export PDF</Button>
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="min-w-0">
-          <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); save() }}>
-            <div>
-              <label className="mb-1 block text-sm font-medium" htmlFor={`${fields}-template`}>Template</label>
-              <Select id={`${fields}-template`} value={templateId} onChange={(event) => setTemplateId(event.target.value)}>
-                {initialTemplate?.status === 'retired' && (
-                  <option value={initialTemplate.id}>{initialTemplate.name} · v{initialTemplate.version} (Retired)</option>
-                )}
-                {!initialTemplate && <option value={version.templateId}>Original template</option>}
-                {activeTemplates.map((item) => <option key={item.id} value={item.id}>{item.name} · v{item.version}</option>)}
-              </Select>
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium" htmlFor={`${fields}-text`}>Resume content</label>
-              <p id={`${fields}-tip`} className="mb-2 text-sm text-ink-muted">Start a section heading with ##. Start a bullet with a hyphen.</p>
-              <Textarea id={`${fields}-text`} aria-describedby={`${fields}-tip`} rows={18} value={content}
-                onChange={(event) => setContent(event.target.value)} />
-            </div>
-            <Button type="submit" disabled={!dirty}>Save as new version</Button>
-          </form>
-        </Card>
-        <section className="min-w-0 space-y-2">
-          <h2 className="text-sm font-semibold">Preview</h2>
-          <ResumeDocument title={resume.title} content={content} template={template} />
-        </section>
-      </div>
-      {showPrompt && (
-        <ConfirmDialog open title="Discard unsaved changes?" confirmLabel="Discard changes" cancelLabel="Keep editing"
-          variant="danger" onClose={() => setShowPrompt(false)} onConfirm={() => navigate('/app/resumes')} />
-      )}
+      <ResumeRenderer content={content} templateId={templateId} style={style} />
     </div>
   )
 }
@@ -91,5 +71,5 @@ export function ResumeEditorPage() {
   if (!resume || !version) return (
     <EmptyState title="Resume unavailable" action={<Link to="/app/resumes" className="text-sm font-medium text-primary underline">Back to resumes</Link>} />
   )
-  return <ResumeEditor key={version.id} resume={resume} version={version} />
+  return <ResumePreview key={version.id} title={resume.title} version={version} />
 }
