@@ -30,6 +30,7 @@
   margin-bottom: calc(var(--cv-gap) * .45);
 }
 .cv-entry header p:last-child { color: var(--color-ink-secondary); }
+.cv-entry h1 { color: var(--cv-accent); }
 .cv-bullet { padding-left: 1.1em; position: relative; }
 .cv-bullet::before { content: '•'; color: var(--cv-accent); position: absolute; left: .2em; }
 .cv-tags { display: flex; flex-wrap: wrap; gap: .4em; }
@@ -58,7 +59,8 @@
   body:has(.cv-pages) { margin: 0; background: white; }
   body:has(.cv-pages) *:has(.cv-pages) { display: contents !important; }
   body:has(.cv-pages) *:not(:has(.cv-pages), .cv-pages, .cv-pages *) { display: none !important; }
-  .cv-pages { display: block; print-color-adjust: exact; }
+  .cv-pages { display: block; visibility: visible; print-color-adjust: exact; }
+  body:has([role="dialog"] .cv-pages) .cv-pages:not([role="dialog"] *) { display: none; }
   /* Leave room for the browser's physical-page rounding at the bottom edge. */
   .cv-frame { width: auto !important; height: calc(var(--cv-page-height) - 1px) !important; outline: none; overflow: hidden; }
   .cv-frame + .cv-frame { break-before: page; }

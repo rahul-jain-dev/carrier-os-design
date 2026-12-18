@@ -229,6 +229,8 @@ export interface ResumeTemplate {
 }
 
 export interface ResumeVersion {
+  sections?: import('../components/resumes/render/sections').ResumeSection[]
+  style?: import('../components/resumes/render/ResumeRenderer').ResumeStyle
   id: string
   versionNumber: number
   label: string

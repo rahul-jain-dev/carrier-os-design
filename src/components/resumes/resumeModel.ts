@@ -38,6 +38,7 @@ export function createResume(title: string, templateId: string, source: ResumeSo
   }
 
   const version: ResumeVersion = {
+    ...(source.kind === 'duplicate' && { sections: source.version.sections, style: source.version.style }),
     ...content, id: crypto.randomUUID(), createdAt, versionNumber: 1, label: 'v1 — Initial version', templateId,
   }
   return {
@@ -53,14 +54,14 @@ export function selectVersion(resume: Resume, versionId: string, updatedAt: stri
 }
 
 export function appendVersion(
-  resume: Resume, base: ResumeVersion, change: Pick<ResumeVersion, 'id' | 'createdAt' | 'content' | 'templateId'>,
+  resume: Resume, base: ResumeVersion, change: Pick<ResumeVersion, 'id' | 'createdAt' | 'content' | 'templateId' | 'style' | 'sections' | 'notes'>,
   reason: string,
 ) {
   const versionNumber = Math.max(0, ...resume.versions.map((version) => version.versionNumber)) + 1
   const version: ResumeVersion = {
     ...base, ...change, versionNumber, label: `v${versionNumber} — ${reason}`,
     summary: change.content === base.content ? base.summary : contentSummary(change.content),
-    notes: undefined,
+    notes: change.notes,
   }
   return selectVersion({ ...resume, versions: [...resume.versions, version] }, version.id, version.createdAt)
 }

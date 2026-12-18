@@ -7,11 +7,16 @@ import './resume.css'
 export interface ResumeStyle {
   fontFamily: string
   fontSize: number // points
-  accentColor: 'navy' | 'terracotta'
+  accentColor: 'navy' | 'terracotta' | 'slate' | 'stone' | 'graphite'
   margins: number | { top: number; right: number; bottom: number; left: number } // millimeters
   spacing: number // points
   pageSize: 'A4' | 'Letter'
   pageMode: 'single' | 'multi'
+}
+
+const accents = {
+  navy: 'var(--color-primary)', terracotta: 'var(--color-secondary)',
+  slate: '#526477', stone: '#746D60', graphite: '#454746',
 }
 
 interface Props {
@@ -73,7 +78,7 @@ export function ResumeRenderer({ content, templateId, style }: Props) {
     padding: margins,
     fontSize: style.fontSize + 'pt',
     fontFamily: style.fontFamily,
-    '--cv-accent': style.accentColor === 'terracotta' ? 'var(--color-secondary)' : 'var(--color-primary)',
+    '--cv-accent': accents[style.accentColor],
   } as CSSProperties
 
   useLayoutEffect(() => {
@@ -149,7 +154,7 @@ export function ResumeRenderer({ content, templateId, style }: Props) {
 
   const sheetClass = columns.length === 2 ? 'cv-sheet cv-split' : 'cv-sheet'
   return (
-    <div ref={pane} className="cv-preview">
+    <div ref={pane} className="cv-preview" data-overflow={layout?.overflow}>
       <style>{`@page { size: ${style.pageSize}; margin: 0; }`}</style>
       <div className="cv-measure" aria-hidden="true">
         <div ref={probe} className={sheetClass} style={paper}>
