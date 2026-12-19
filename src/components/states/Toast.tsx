@@ -6,11 +6,11 @@ type ToastType = 'success' | 'error' | 'info';
 interface Toast {
   id: string;
   type: ToastType;
-  message: string;
+  message: ReactNode;
 }
 
 interface ToastContextValue {
-  showToast: (type: ToastType, message: string) => void;
+  showToast: (type: ToastType, message: ReactNode) => void;
 }
 
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
@@ -30,7 +30,7 @@ interface ToastProviderProps {
 export function ToastProvider({ children }: ToastProviderProps) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  const showToast = useCallback((type: ToastType, message: string) => {
+  const showToast = useCallback((type: ToastType, message: ReactNode) => {
     const id = Math.random().toString(36).substring(2, 9);
     setToasts((prev) => [...prev, { id, type, message }]);
 

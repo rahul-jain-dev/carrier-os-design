@@ -65,8 +65,12 @@ const examples = new Map([
   ['websocket', ['WebSockets']],
 ])
 
+export function evidenceTerms(name: string) {
+  return [name, ...examples.get(name.toLowerCase()) ?? []]
+}
+
 function findProof(name: string, skill: Skill | undefined, records: ReturnType<typeof entries>) {
-  const terms = [name, ...examples.get(name.toLowerCase()) ?? []]
+  const terms = evidenceTerms(name)
   for (const term of terms) {
     const proof = records.filter(record => record.text.some(text => mentions(text, term)))
     if (!proof.length) continue
@@ -206,7 +210,7 @@ export function compareJob(job: Extraction, profile: Profile, skills: Skill[], r
     const absent: string[] = []
     const listed: string[] = []
     for (const name of supported.keys()) {
-      const terms = [name, ...examples.get(name.toLowerCase()) ?? []]
+      const terms = evidenceTerms(name)
       const locations = content.filter(entry => terms.some(term => mentions(entry.text, term)))
       if (!locations.length) absent.push(name)
       else if (locations.every(entry => /^(skills|summary|technical skills)$/i.test(entry.heading))) listed.push(name)

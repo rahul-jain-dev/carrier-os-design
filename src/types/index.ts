@@ -355,7 +355,7 @@ export interface Application {
   company: string
   role: string
   location: string
-  workMode: WorkMode
+  workMode: WorkMode | ''
   status: ApplicationStatus
   priority: 'high' | 'medium' | 'low'
   source: string
@@ -363,6 +363,8 @@ export interface Application {
   salaryRange?: string
   resumeId?: string
   resumeVersionId?: string
+  uploadedResumeId?: string
+  rawDescription?: string
   jobAnalysisId?: string
   appliedDate?: string
   lastUpdated: string

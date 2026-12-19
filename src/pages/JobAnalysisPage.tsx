@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { ArrowDown, BookmarkPlus } from 'lucide-react'
+import { ArrowDown } from 'lucide-react'
 import { CompatibilityPanel } from '../components/analysis/CompatibilityPanel'
 import { ExtractionEditor, ExtractionPanel } from '../components/analysis/ExtractionPanel'
 import { JobInputPanel } from '../components/analysis/JobInputPanel'
+import { ResumeWorkflow } from '../components/analysis/ResumeWorkflow'
 import { blankFields, emptyInput, extractJob, type Extraction, type JobInput } from '../components/analysis/extraction'
 import { useToast } from '../components/states/Toast'
 import { Button } from '../components/ui/Button'
@@ -38,9 +39,9 @@ export function JobAnalysisPage() {
           </p>
         </div>
         {view === 'results' && (
-          <Button disabled className="gap-2 rounded-md" size="sm" title="Saving to Applications is not available yet">
-            <BookmarkPlus size={16} aria-hidden="true" /> Save to Applications
-          </Button>
+          <a href="#resume-finder" className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white">
+            Best Resume Finder <ArrowDown size={16} aria-hidden="true" />
+          </a>
         )}
       </header>
       {view === 'input' && (
@@ -78,6 +79,7 @@ export function JobAnalysisPage() {
           </div>
           <ExtractionPanel fields={analysis.extraction} onEdit={() => open('edit')} />
           <CompatibilityPanel findings={findings} resumeCount={resumes.length} />
+          <ResumeWorkflow key={analysis.analyzedAt} analysis={analysis} />
         </>
       )}
     </div>

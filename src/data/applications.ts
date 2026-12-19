@@ -7,6 +7,9 @@ export interface ApplicationStatusEvent {
 }
 
 export interface TrackedApplication extends Application {
+  analysis?: import('../components/analysis/extraction').Analysis & {
+    findings: import('../components/analysis/comparison').Findings
+  }
   statusHistory: ApplicationStatusEvent[]
   assessmentDate?: string
   deadline?: string
