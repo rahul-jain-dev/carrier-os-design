@@ -12,14 +12,14 @@ const details = Object.keys(detailFields) as (keyof typeof detailFields)[]
 const unknown = <span className="font-normal text-ink-muted italic">{unspecified}</span>
 const modes = { hybrid: 'Hybrid', remote: 'Remote', onsite: 'On-site' }
 
-export function ExtractionPanel({ fields, onEdit }: { fields: Extraction; onEdit: () => void }) {
+export function ExtractionPanel({ fields, onEdit }: { fields: Extraction; onEdit?: () => void }) {
   return (
     <Card className="rounded-xl max-sm:p-4">
-      <SectionHeader title="Job details" className="flex-wrap gap-3" action={
+      <SectionHeader title="Job details" className="flex-wrap gap-3" action={onEdit && (
         <Button size="sm" variant="ghost" className="gap-2 rounded-md" onClick={onEdit}>
           <Pencil size={14} aria-hidden="true" /> Edit fields
         </Button>
-      } />
+      )} />
       <dl className="grid gap-x-8 gap-y-6 text-sm leading-6 sm:grid-cols-2">
         {lists.map(key => (
           <div key={key} className="first:sm:col-span-2">

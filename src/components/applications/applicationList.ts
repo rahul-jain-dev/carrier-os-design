@@ -35,8 +35,12 @@ export function dateLabel(value?: string) {
 function nextDate(app: TrackedApplication, now: Date) {
   const today = dateTime(localDate(now))
   const candidates = [
-    { date: app.assessmentDate, label: 'Assessment' },
-    ...app.rounds.filter(round => round.status === 'scheduled').map(round => ({ date: round.scheduledAt, label: 'Interview' })),
+    ...(app.assessments?.length ? [] : [{ date: app.assessmentDate, label: 'Assessment' }]),
+    ...(app.assessments ?? []).flatMap(item => [
+      { date: item.date, label: item.name }, { date: item.dueDate, label: item.name + ' due' },
+    ]),
+    ...app.rounds.filter(round => round.status === 'scheduled' || round.status === 'rescheduled')
+      .map(round => ({ date: round.scheduledAt, label: 'Interview' })),
     { date: app.deadline, label: 'Deadline' },
   ]
   return candidates.filter(item => dateTime(item.date) >= today).sort((a, b) => dateTime(a.date) - dateTime(b.date))[0]

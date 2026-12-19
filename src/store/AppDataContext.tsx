@@ -1,8 +1,9 @@
 import { createContext, useContext, useMemo, useReducer, useState, type ReactNode } from 'react'
 import { compareJob, type Findings } from '../components/analysis/comparison'
-import type { Analysis } from '../components/analysis/extraction'
-import { applicationsData, type TrackedApplication } from '../data/applications'
+import { extractJob, type Analysis } from '../components/analysis/extraction'
+import { applicationsData, type ApplicationStatusEvent, type TrackedApplication } from '../data/applications'
 import { profileData } from '../data/profile'
+import { jobAnalysesData } from '../data/jobAnalysis'
 import { resumesData, uploadedResumesData } from '../data/resumes'
 import { skillsData } from '../data/skills'
 import type { Profile, Resume, Skill, UploadedResume } from '../types'
@@ -26,13 +27,21 @@ type Action =
   | { type: 'application'; application: TrackedApplication }
   | { type: 'updateApplication'; id: string; changes: Partial<Omit<TrackedApplication, 'id' | 'statusHistory'>>; timestamp: string }
   | { type: 'deleteApplication'; id: string }
+  | { type: 'correctHistory'; id: string; index: number; entry?: ApplicationStatusEvent; timestamp: string }
   | { type: 'analysis'; analysis: Analysis }
   | { type: 'career'; update: CareerUpdate; timestamp: string }
   | { type: 'resumes'; update: ResumeUpdate }
   | { type: 'uploads'; update: UploadUpdate }
 
 const initialData: AppData = {
-  applications: applicationsData,
+  applications: applicationsData.map(app => {
+    const report = jobAnalysesData.find(item => item.id === app.jobAnalysisId)
+    if (!report) return app
+    const { id, company, jobTitle, jobUrl, rawDescription, analyzedAt } = report
+    const extraction = extractJob(rawDescription, skillsData)
+    return { ...app, rawDescription, analysis: { id, company, jobTitle, jobUrl, rawDescription, analyzedAt, extraction,
+      findings: compareJob(extraction, profileData, skillsData, resumesData) } }
+  }),
   profile: profileData, skills: skillsData, resumes: resumesData, uploads: uploadedResumesData,
 }
 const AppDataContext = createContext<(AppData & {
@@ -41,6 +50,7 @@ const AppDataContext = createContext<(AppData & {
   addApplication: (application: TrackedApplication) => void
   updateApplication: (id: string, changes: Partial<Omit<TrackedApplication, 'id' | 'statusHistory'>>) => void
   deleteApplication: (id: string) => void
+  correctApplicationHistory: (id: string, index: number, entry?: ApplicationStatusEvent) => void
   applicationsView: 'table' | 'board'
   setApplicationsView: (view: 'table' | 'board') => void
   updateCareer: (update: CareerUpdate) => void
@@ -49,6 +59,14 @@ const AppDataContext = createContext<(AppData & {
 }) | null>(null)
 
 function reducer(state: AppData, action: Action): AppData {
+  if (action.type === 'correctHistory') {
+    return { ...state, applications: state.applications.map(app => {
+      if (app.id !== action.id || !app.statusHistory[action.index]) return app
+      const history = app.statusHistory.flatMap((entry, index) => index === action.index ? action.entry ?? [] : entry)
+      const latest = [...history].reverse().sort((a, b) => Date.parse(b.date) - Date.parse(a.date))[0]
+      return { ...app, statusHistory: history, status: latest?.status ?? 'Saved', lastUpdated: action.timestamp }
+    }) }
+  }
   if (action.type === 'application') {
     const { application } = action
     const resumes = application.resumeId ? state.resumes.map(resume => resume.id === application.resumeId
@@ -102,12 +120,14 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const updateApplication = (id: string, changes: Partial<Omit<TrackedApplication, 'id' | 'statusHistory'>>) =>
     dispatch({ type: 'updateApplication', id, changes, timestamp: new Date().toISOString() })
   const deleteApplication = (id: string) => dispatch({ type: 'deleteApplication', id })
+  const correctApplicationHistory = (id: string, index: number, entry?: ApplicationStatusEvent) =>
+    dispatch({ type: 'correctHistory', id, index, entry, timestamp: new Date().toISOString() })
   const updateCareer = (update: CareerUpdate) => dispatch({ type: 'career', update, timestamp: new Date().toISOString() })
   const updateResumes = (update: ResumeUpdate) => dispatch({ type: 'resumes', update })
   const updateUploads = (update: UploadUpdate) => dispatch({ type: 'uploads', update })
 
   return <AppDataContext.Provider value={{ ...data, findings, saveAnalysis, addApplication, updateApplication, deleteApplication,
-    applicationsView, setApplicationsView, updateCareer, updateResumes, updateUploads }}>{children}</AppDataContext.Provider>
+    correctApplicationHistory, applicationsView, setApplicationsView, updateCareer, updateResumes, updateUploads }}>{children}</AppDataContext.Provider>
 }
 
 export function useAppData() {

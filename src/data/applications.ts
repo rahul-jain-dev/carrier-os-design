@@ -6,10 +6,36 @@ export interface ApplicationStatusEvent {
   note?: string
 }
 
+export type SavedApplicationAnalysis = import('../components/analysis/extraction').Analysis & {
+  findings: import('../components/analysis/comparison').Findings
+}
+
+export interface AssessmentEntry {
+  id: string
+  name: string
+  platform: string
+  date: string
+  dueDate: string
+  result: string
+  notes: string
+}
+
+export type JournalSection = 'thoughts' | 'wentWell' | 'wentWrong' | 'questions' | 'assessment' |
+  'feedback' | 'improve' | 'preparation' | 'actions'
+
+export interface JournalEntry {
+  id: string
+  section: JournalSection
+  date: string
+  text: string
+  done?: boolean
+}
+
 export interface TrackedApplication extends Application {
-  analysis?: import('../components/analysis/extraction').Analysis & {
-    findings: import('../components/analysis/comparison').Findings
-  }
+  analysis?: SavedApplicationAnalysis
+  analysisHistory?: SavedApplicationAnalysis[]
+  assessments?: AssessmentEntry[]
+  journal?: JournalEntry[]
   statusHistory: ApplicationStatusEvent[]
   assessmentDate?: string
   deadline?: string
@@ -37,7 +63,7 @@ export const applicationsData: TrackedApplication[] = [
     contactEmail: 'hannah.cho@example.com',
     notes: 'Recruiter confirmed technical loop focuses on TypeScript UI state, API pagination, and debugging.',
     statusHistory: [
-      { status: 'Saved', date: '2026-11-16', note: 'Matched 90% of TypeScript & React requirements.' },
+      { status: 'Saved', date: '2026-11-16', note: 'Flagged TypeScript and React requirements for review.' },
       { status: 'Applied', date: '2026-11-18', note: 'Submitted Master SWE v2.' },
       { status: 'Assessment', date: '2026-11-24', note: 'Completed 60-min Bug Squash & API coding task.' },
       { status: 'Interview', date: '2026-12-03', note: 'Passed recruiter screen and technical phone.' },
