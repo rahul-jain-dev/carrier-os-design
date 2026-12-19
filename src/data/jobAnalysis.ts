@@ -12,6 +12,8 @@ export interface StructuredJobExtraction {
   applicationDeadline: string | null
   teamName: string | null
   techStack: string[]
+  requiredSkills?: string[]
+  preferredSkills?: string[]
   coreResponsibilities: string[]
 }
 
@@ -92,6 +94,8 @@ Nice to Have
     visaSponsorship: null,
     applicationDeadline: null,
     teamName: 'Web Platform',
+    requiredSkills: ['TypeScript', 'React', 'Node.js', 'Relational databases', 'Automated browser testing', 'WCAG 2.1 AA'],
+    preferredSkills: ['PostgreSQL', 'Canvas', 'SVG', 'Distributed tracing', 'Redis', 'WebSocket'],
     techStack: [
       'TypeScript',
       'React',

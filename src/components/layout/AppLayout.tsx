@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Home,
   UserCheck,
@@ -11,7 +11,7 @@ import {
   X,
   ChevronDown,
 } from 'lucide-react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Avatar } from '../ui/Avatar';
 import { Dropdown, DropdownItem } from '../ui/Dropdown';
 
@@ -36,7 +36,7 @@ const WORKSPACE_ITEMS: NavItem[] = [
 ];
 
 const TOOLS: ToolConfig[] = [
-  { to: '/app/job-analysis', label: 'Job Analysis', icon: Briefcase },
+  { to: '/app/analysis', label: 'Job Analysis', icon: Briefcase },
 ];
 
 const SECONDARY_ITEMS: NavItem[] = [
@@ -46,6 +46,17 @@ const SECONDARY_ITEMS: NavItem[] = [
 
 export function AppLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { hash, state } = useLocation();
+
+  useEffect(() => {
+    if (!hash) return;
+    const section = document.getElementById(hash.slice(1));
+    if (!section) return;
+    const entry = Array.from(section.querySelectorAll('h3, span')).find(
+      (element) => element.textContent === state?.entryTitle,
+    );
+    (entry ?? section).scrollIntoView({ block: entry ? 'center' : 'start' });
+  }, [hash, state]);
 
   const handleLogout = () => {
     // Logout logic here
