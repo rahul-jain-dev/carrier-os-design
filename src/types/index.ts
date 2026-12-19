@@ -354,6 +354,10 @@ export interface Application {
   id: string
   company: string
   role: string
+  jobId?: string
+  jobType?: ExperienceType
+  eligibility?: string
+  recruiterFeedback?: string
   location: string
   workMode: WorkMode | ''
   status: ApplicationStatus
