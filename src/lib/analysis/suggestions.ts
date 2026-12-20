@@ -1,9 +1,9 @@
 import type { Profile, Resume, Skill } from '../../types'
-import { visibleText, type Draft } from '../resumes/editor/draft'
-import { appendVersion, createResume } from '../resumes/resumeModel'
-import { mentions, skillName, type Analysis } from './extraction'
+import { visibleText, type Draft } from '../../components/resumes/editor/draft'
+import { appendVersion, createResume } from '../../components/resumes/resumeModel'
+import { mentions, skillName, type Analysis } from './extract'
 import { jobTerms, type EditableChoice } from './resumeFinder'
-import { evidenceTerms } from './comparison'
+import { evidenceTerms } from './match'
 
 export interface Suggestion {
   section: string

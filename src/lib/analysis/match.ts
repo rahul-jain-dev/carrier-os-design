@@ -1,7 +1,7 @@
 import type { Profile, Resume, Skill } from '../../types'
-import { getActiveVersion } from '../resumes/resumeModel'
-import { sectionsFromText, visibleEntries } from '../resumes/render/sections'
-import { mentions, skillName, splitQualification, type Extraction } from './extraction'
+import { getActiveVersion } from '../../components/resumes/resumeModel'
+import { sectionsFromText, visibleEntries } from '../../components/resumes/render/sections'
+import { mentions, skillName, splitQualification, type Extraction } from './extract'
 
 export const groupTitles = {
   matches: 'Matching qualifications',

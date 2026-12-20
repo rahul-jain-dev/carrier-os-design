@@ -1,9 +1,9 @@
 import { ArrowUpRight, CheckCircle2, CircleDashed } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { EmptyState } from '../states/EmptyState'
-import { Card } from '../ui/Card'
-import { SectionHeader } from '../ui/SectionHeader'
-import { groupTitles, type Findings } from './comparison'
+import { EmptyState } from '../../states/EmptyState'
+import { Card } from '../../ui/Card'
+import { SectionHeader } from '../../ui/SectionHeader'
+import { groupTitles, type Findings } from '../../../lib/analysis/match'
 
 const emptyMessages: Record<keyof Findings, string> = {
   matches: 'No qualifications confirmed by the current evidence.',

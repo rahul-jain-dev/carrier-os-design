@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, useReducer, useState, type ReactNode } from 'react'
-import { compareJob, type Findings } from '../components/analysis/comparison'
-import { extractJob, type Analysis } from '../components/analysis/extraction'
+import { compareJob, type Findings } from '../lib/analysis/match'
+import { extractJob, type Analysis } from '../lib/analysis/extract'
 import { applicationsData, type ApplicationStatusEvent, type TrackedApplication } from '../data/applications'
 import { profileData } from '../data/profile'
 import { jobAnalysesData } from '../data/jobAnalysis'

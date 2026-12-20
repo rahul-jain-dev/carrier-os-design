@@ -1,9 +1,8 @@
 import { sampleJobAnalysis } from '../../data/jobAnalysis'
 import type { Skill, WorkMode } from '../../types'
 
-export type JobInput = Pick<typeof sampleJobAnalysis, 'company' | 'jobTitle' | 'jobUrl' | 'rawDescription'>
+type JobInput = Pick<typeof sampleJobAnalysis, 'company' | 'jobTitle' | 'jobUrl' | 'rawDescription'>
 
-export const emptyInput: JobInput = { company: '', jobTitle: '', jobUrl: '', rawDescription: '' }
 export const unspecified = 'Not specified in JD'
 
 export const listFields = {
@@ -28,7 +27,7 @@ type DetailField = keyof typeof detailFields
 export type Extraction = Record<ListField, string[]> & Record<DetailField, string> & { workMode: WorkMode | '' }
 export type Analysis = JobInput & { id: string; analyzedAt: string; extraction: Extraction }
 
-export function blankFields(): Extraction {
+function blankFields(): Extraction {
   return {
     coreResponsibilities: [], requiredQualifications: [], preferredQualifications: [],
     requiredSkills: [], preferredSkills: [], experienceRange: '', educationRequirement: '',
@@ -36,7 +35,7 @@ export function blankFields(): Extraction {
   }
 }
 
-export function splitItems(value: string, skills = false) {
+function splitItems(value: string, skills = false) {
   const lines = value.split(skills ? /[,;\n]/ : /\n/).map(line => line.trim().replace(/^[-*•]\s*/, ''))
   return [...new Set(lines.filter(line => line && line !== unspecified))]
 }
@@ -46,9 +45,6 @@ export function splitQualification(value: string) {
 }
 
 const sample = sampleJobAnalysis
-export const sampleInput: JobInput = {
-  company: sample.company, jobTitle: sample.jobTitle, jobUrl: sample.jobUrl, rawDescription: sample.rawDescription,
-}
 
 function sampleFields(): Extraction {
   const job = sample.structuredExtraction

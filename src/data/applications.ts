@@ -6,8 +6,8 @@ export interface ApplicationStatusEvent {
   note?: string
 }
 
-export type SavedApplicationAnalysis = import('../components/analysis/extraction').Analysis & {
-  findings: import('../components/analysis/comparison').Findings
+export type SavedApplicationAnalysis = import('../lib/analysis/extract').Analysis & {
+  findings: import('../lib/analysis/match').Findings
 }
 
 export interface AssessmentEntry {

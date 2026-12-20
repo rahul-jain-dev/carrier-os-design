@@ -1,9 +1,9 @@
 import type { Resume, ResumeVersion, UploadedResume } from '../../types'
-import { loadDraft, type Draft } from '../resumes/editor/draft'
-import { defaultTemplateId, getActiveVersion } from '../resumes/resumeModel'
-import { sectionsFromText, visibleEntries } from '../resumes/render/sections'
-import { mentions, type Analysis } from './extraction'
-import { evidenceTerms } from './comparison'
+import { loadDraft, type Draft } from '../../components/resumes/editor/draft'
+import { defaultTemplateId, getActiveVersion } from '../../components/resumes/resumeModel'
+import { sectionsFromText, visibleEntries } from '../../components/resumes/render/sections'
+import { mentions, type Analysis } from './extract'
+import { evidenceTerms } from './match'
 
 export type EditableChoice = { kind: 'editable'; resume: Resume; version: ResumeVersion; draft: Draft }
 type Source = EditableChoice | { kind: 'upload'; file: UploadedResume; draft?: Draft }
