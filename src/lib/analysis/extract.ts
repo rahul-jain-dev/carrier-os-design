@@ -35,7 +35,7 @@ function blankFields(): Extraction {
   }
 }
 
-function splitItems(value: string, skills = false) {
+export function splitItems(value: string, skills = false) {
   const lines = value.split(skills ? /[,;\n]/ : /\n/).map(line => line.trim().replace(/^[-*•]\s*/, ''))
   return [...new Set(lines.filter(line => line && line !== unspecified))]
 }

@@ -1,5 +1,6 @@
-import { createContext, useContext, useMemo, useReducer, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useReducer, useState, type ReactNode } from 'react'
 import { compareJob, type Findings } from '../lib/analysis/match'
+import { initialJourney, type JobJourney } from '../components/analysis/journey/journey'
 import { extractJob, type Analysis } from '../lib/analysis/extract'
 import { applicationsData, type ApplicationStatusEvent, type TrackedApplication } from '../data/applications'
 import { profileData } from '../data/profile'
@@ -14,6 +15,7 @@ export interface CareerData {
 }
 
 interface AppData extends CareerData {
+  jobJourney: JobJourney
   analysis?: Analysis
   applications: TrackedApplication[]
   resumes: Resume[]
@@ -24,6 +26,7 @@ type CareerUpdate = (current: CareerData) => CareerData
 type ResumeUpdate = (current: Resume[]) => Resume[]
 type UploadUpdate = (current: UploadedResume[]) => UploadedResume[]
 type Action =
+  | { type: 'journey'; changes: Partial<JobJourney> }
   | { type: 'application'; application: TrackedApplication }
   | { type: 'updateApplication'; id: string; changes: Partial<Omit<TrackedApplication, 'id' | 'statusHistory'>>; timestamp: string }
   | { type: 'deleteApplication'; id: string }
@@ -34,6 +37,7 @@ type Action =
   | { type: 'uploads'; update: UploadUpdate }
 
 const initialData: AppData = {
+  jobJourney: initialJourney,
   applications: applicationsData.map(app => {
     const report = jobAnalysesData.find(item => item.id === app.jobAnalysisId)
     if (!report) return app
@@ -45,6 +49,7 @@ const initialData: AppData = {
   profile: profileData, skills: skillsData, resumes: resumesData, uploads: uploadedResumesData,
 }
 const AppDataContext = createContext<(AppData & {
+  updateJourney: (changes: Partial<JobJourney>) => void
   findings?: Findings
   saveAnalysis: (analysis: Analysis) => void
   addApplication: (application: TrackedApplication) => void
@@ -59,6 +64,7 @@ const AppDataContext = createContext<(AppData & {
 }) | null>(null)
 
 function reducer(state: AppData, action: Action): AppData {
+  if (action.type === 'journey') return { ...state, jobJourney: { ...state.jobJourney, ...action.changes } }
   if (action.type === 'correctHistory') {
     return { ...state, applications: state.applications.map(app => {
       if (app.id !== action.id || !app.statusHistory[action.index]) return app
@@ -111,6 +117,7 @@ function reducer(state: AppData, action: Action): AppData {
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
   const [data, dispatch] = useReducer(reducer, initialData)
+  const updateJourney = useCallback((changes: Partial<JobJourney>) => dispatch({ type: 'journey', changes }), [])
   const [applicationsView, setApplicationsView] = useState<'table' | 'board'>('table')
   const { analysis, profile, skills, resumes } = data
   const findings = useMemo(() => analysis && compareJob(analysis.extraction, profile, skills, resumes),
@@ -126,7 +133,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const updateResumes = (update: ResumeUpdate) => dispatch({ type: 'resumes', update })
   const updateUploads = (update: UploadUpdate) => dispatch({ type: 'uploads', update })
 
-  return <AppDataContext.Provider value={{ ...data, findings, saveAnalysis, addApplication, updateApplication, deleteApplication,
+  return <AppDataContext.Provider value={{ ...data, updateJourney, findings, saveAnalysis, addApplication, updateApplication, deleteApplication,
     correctApplicationHistory, applicationsView, setApplicationsView, updateCareer, updateResumes, updateUploads }}>{children}</AppDataContext.Provider>
 }
 
